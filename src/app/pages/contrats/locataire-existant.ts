@@ -42,6 +42,8 @@ import { Api } from '../../core/api.service';
       <label class="flabel">Email de contact <span class="req">*</span></label>
       <input class="input" [class.inp-err]="submitted&&!f.preneur_email" placeholder="email@exemple.com" [(ngModel)]="f.preneur_email"/>
       <p class="hint">C'est ici qu'il recevra ses identifiants et, plus tard, ses reçus.</p>
+      <label class="flabel">Téléphone</label>
+      <input class="input" type="tel" placeholder="ex: 77 123 45 67" [(ngModel)]="f.preneur_telephone"/>
     </div>
 
     <div class="card">
@@ -52,6 +54,8 @@ import { Api } from '../../core/api.service';
       <input class="input" [class.inp-err]="submitted&&!f.date_fin" type="date" [(ngModel)]="f.date_fin"/>
       <label class="flabel">Loyer (FCFA) <span class="req">*</span></label>
       <input class="input" [class.inp-err]="submitted&&!f.montant_loyer" type="number" placeholder="ex: 150000" [(ngModel)]="f.montant_loyer"/>
+      <label class="flabel">Caution versée (FCFA)</label>
+      <input class="input" type="number" min="0" placeholder="ex: 300000 (laisser vide si aucune)" [(ngModel)]="f.caution"/>
       <label class="flabel">Jour d'échéance</label>
       <input class="input" type="number" placeholder="5 par défaut" [(ngModel)]="f.jour_echeance"/>
     </div>
@@ -106,8 +110,8 @@ export class LocataireExistant implements OnInit {
   submitted = false;
 
   f: any = {
-    preneur_nom: '', preneur_prenom: '', preneur_email: '',
-    date_debut: '', date_fin: '', montant_loyer: null, jour_echeance: 5,
+    preneur_nom: '', preneur_prenom: '', preneur_email: '', preneur_telephone: '',
+    date_debut: '', date_fin: '', montant_loyer: null, caution: null, jour_echeance: 5,
   };
 
   constructor(private api: Api, private router: Router) {}
@@ -139,7 +143,11 @@ export class LocataireExistant implements OnInit {
 
     this.saving.set(true);
     try {
-      const body = { ...this.f, logement_id: this.chambre.id };
+      const body: any = { ...this.f, logement_id: this.chambre.id };
+      // champs facultatifs vides : on ne les envoie pas (une chaine vide serait refusee en nombre)
+      for (const k of ['preneur_telephone', 'preneur_prenom', 'caution', 'jour_echeance']) {
+        if (body[k] === '' || body[k] === null) delete body[k];
+      }
       const res: any = await this.api.post('/contrats/deja-present', body);
       this.contratCreeId = res.contrat.id;
       this.motDePasse.set(res.mot_de_passe);

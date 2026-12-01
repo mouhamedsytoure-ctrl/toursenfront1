@@ -19,7 +19,7 @@ import { AuthService } from '../../core/auth.service';
       <label class="flabel">Téléphone</label>
       <input class="input" [(ngModel)]="f.telephone"/>
       <label class="flabel">Nouveau mot de passe</label>
-      <input class="input" type="password" placeholder="Laisser vide pour ne pas changer" [(ngModel)]="f.password"/>
+      <input class="input" type="password" placeholder="8 caractères minimum (vide = inchangé)" [(ngModel)]="f.password"/>
       <label class="flabel">Confirmer le nouveau mot de passe</label>
       <input class="input" type="password" placeholder="Retapez le mot de passe" [(ngModel)]="f.password_confirm"/>
 
@@ -82,6 +82,10 @@ export class Profil implements OnInit {
     this.error.set(null);
     this.ok.set(null);
 
+    if (this.f.password && this.f.password.length < 8) {
+      this.error.set('Le mot de passe doit contenir au moins 8 caractères.');
+      return;
+    }
     if (this.f.password && this.f.password !== this.f.password_confirm) {
       this.error.set('Les deux mots de passe ne correspondent pas.');
       return;

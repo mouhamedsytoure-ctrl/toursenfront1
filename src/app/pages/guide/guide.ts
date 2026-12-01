@@ -114,11 +114,12 @@ export class Guide {
         { texte: "Vous mettez la <b>date d'arrivée</b>, la <b>date de fin</b> du bail et le <b>loyer</b>. La caution se remplit toute seule (3 fois le loyer) — vous pouvez la changer si besoin." },
         { texte: "Vous cliquez <b>« Créer le contrat »</b>." },
       ],
-      note: { type: 'tip', texte: "<span class='ex'>Exemple : vous ajoutez Kara Samb dans la chambre A2 à 125 000 FCFA. Kara reçoit tout de suite un email avec un identifiant pour se connecter, un mot de passe (« <code>passer</code> »), et son contrat en pièce jointe.</span> Cet identifiant n'est pas une vraie boîte mail — c'est juste pour se connecter à l'application. Les vrais messages arrivent sur l'email que vous avez écrit." },
+      note: { type: 'tip', texte: "<span class='ex'>Exemple : vous ajoutez Kara Samb dans la chambre A2 à 125 000 FCFA. Kara reçoit tout de suite un email avec un identifiant pour se connecter, un mot de passe provisoire (différent pour chaque locataire), et son contrat en pièce jointe.</span> Cet identifiant n'est pas une vraie boîte mail — c'est juste pour se connecter à l'application. Les vrais messages arrivent sur l'email que vous avez écrit." },
     },
     {
       id: 'ancien-locataire', num: '05', titre: 'Ajouter un locataire déjà présent depuis longtemps',
-      extra: "C'est exactement le même formulaire que la partie 4. La seule différence : vous mettez sa <b>vraie date d'arrivée</b>, même si c'était il y a 2 ou 3 ans.",
+      chemin: 'Menu Locataires → bouton « + Locataire déjà en place »',
+      extra: "Un formulaire court, fait pour les locataires qui ont déjà un bail papier : le logement, son nom, son email, son téléphone, sa <b>vraie date d'arrivée</b> (même si c'était il y a 2 ou 3 ans), la date de fin, le loyer, la caution et le jour de paiement. Pas de signature à refaire : il reçoit directement par email son identifiant et son mot de passe, et peut voir son bail, ses loyers et ses reçus.",
       note: { type: 'tip', texte: "<span class='ex'>Exemple : Moussa habite déjà dans l'immeuble depuis 2024. Vous le créez aujourd'hui avec la date de début « 2024 ». Comme ce n'est pas le mois en cours, l'application le suit normalement dès sa création — elle ne va pas attendre.</span>" },
     },
     {
@@ -158,7 +159,7 @@ export class Guide {
     {
       id: 'acces', num: '09', titre: 'Un locataire a oublié son mot de passe',
       chemin: "Menu Contrats → ouvrir le locataire → « Réinitialiser l'accès »",
-      extra: "Seul vous (le compte principal) pouvez faire ça — pas les autres membres de l'équipe. Vous cliquez, vous confirmez, et c'est réglé : un nouveau mot de passe (« <code>passer</code> ») part par email, et s'affiche aussi à l'écran pour vous.",
+      extra: "Seul vous (le compte principal) pouvez faire ça — pas les autres membres de l'équipe. Vous cliquez, vous confirmez, et c'est réglé : un nouveau mot de passe provisoire part par email, et s'affiche aussi à l'écran pour vous.",
       note: { type: 'tip', texte: "Rien d'autre ne change : le contrat et tout l'historique des paiements du locataire restent intacts." },
     },
     {
@@ -179,7 +180,7 @@ export class Guide {
     {
       id: 'faq', num: '13', titre: 'Questions fréquentes',
       extra: `
-        <b>Un locataire a perdu son mot de passe « passer » ?</b><br>Partie 9 — Réinitialiser l'accès.<br><br>
+        <b>Un locataire a perdu son mot de passe ?</b><br>Partie 9 — Réinitialiser l'accès.<br><br>
         <b>Une chambre reste marquée « Louée » alors que le locataire est parti ?</b><br>Vérifiez que vous avez bien cliqué « Résilier » sur son contrat (partie 10).<br><br>
         <b>Le tableau de bord dit qu'il y a un impayé qui n'en est pas un ?</b><br>Regardez la date d'arrivée du locataire dans son contrat — c'est elle qui décide si le mois compte ou pas.<br><br>
         <b>Chrome affiche un avertissement rouge « Dangereux » ?</b><br>Vérifiez bien l'adresse dans la barre du haut : elle doit être exactement <code>sits-immo.com</code>.`,

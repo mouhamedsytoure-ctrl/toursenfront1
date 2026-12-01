@@ -17,7 +17,12 @@ export class Login {
   password = '';
   showPwd = false;
   loading = signal(false);
-  error = signal<string | null>(null);
+  // renvoye ici par l'intercepteur apres un 401 (session expiree, compte desactive...)
+  error = signal<string | null>(
+    new URLSearchParams(location.search).get('session') === 'expiree'
+      ? 'Votre session a expiré ou votre accès a changé. Merci de vous reconnecter.'
+      : null,
+  );
 
   constructor(private auth: AuthService, private router: Router) {}
 

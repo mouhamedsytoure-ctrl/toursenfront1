@@ -28,6 +28,7 @@ import { Api } from '../../core/api.service';
           <div class="r">
             <span class="badge" [style.background]="bg(c)" [style.color]="fg(c)">{{ c.statut }}</span>
             @if (joursBadge(c); as j) { <span class="badge warn">{{ j }}</span> }
+            @if (c.statut === 'actif' && !c.est_entierement_signe) { <span class="badge warn" title="En attente de signature">À signer</span> }
           </div>
         </a>
       }

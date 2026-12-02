@@ -110,16 +110,18 @@ export class Guide {
       chemin: 'Menu Contrats → bouton « + Nouveau contrat / locataire »',
       etapes: [
         { texte: "Vous choisissez l'<b>immeuble</b>, puis l'<b>étage</b>, puis la <b>chambre libre</b>." },
-        { texte: "Vous écrivez son <b>nom</b> et son <b>email</b> (le vrai, celui qu'il regarde). C'est tout ce qui est obligatoire — le reste (téléphone, métier, pièce d'identité...) peut attendre." },
+        { texte: "Vous remplissez son identité complète : <b>nom, prénom, téléphone, email</b> (le vrai, celui qu'il regarde) et <b>date de naissance</b> (il doit être majeur)." },
+        { texte: "Vous saisissez sa <b>pièce d'identité</b> : type, numéro, date d'expiration (une pièce expirée est refusée), et vous joignez une <b>photo du recto</b> (et du verso pour une CNI)." },
         { texte: "Vous mettez la <b>date d'arrivée</b>, la <b>date de fin</b> du bail et le <b>loyer</b>. La caution se remplit toute seule (3 fois le loyer) — vous pouvez la changer si besoin." },
-        { texte: "Vous cliquez <b>« Créer le contrat »</b>." },
+        { texte: "Vous cliquez <b>« Créer le contrat »</b>, puis vous signez pour l'agence (une seule fois si vous enregistrez la signature par défaut)." },
+        { texte: "<b>Le locataire signe</b> : s'il est là, il lit le contrat à l'écran, reçoit un <b>code sur son email</b>, le tape et signe. Sinon, vous lui envoyez ses accès et il signe de chez lui, avec le même code." },
       ],
-      note: { type: 'tip', texte: "<span class='ex'>Exemple : vous ajoutez Kara Samb dans la chambre A2 à 125 000 FCFA. Kara reçoit tout de suite un email avec un identifiant pour se connecter, un mot de passe provisoire (différent pour chaque locataire), et son contrat en pièce jointe.</span> Cet identifiant n'est pas une vraie boîte mail — c'est juste pour se connecter à l'application. Les vrais messages arrivent sur l'email que vous avez écrit." },
+      note: { type: 'important', texte: "L'application refuse un locataire déjà enregistré (même pièce, même email, même téléphone, ou même nom et année de naissance), même écrit différemment. Elle vous prévient dès la saisie. <span class='ex'>Une fois les deux signatures posées, le contrat est figé : Kara reçoit son exemplaire PDF avec, en dernière page, le certificat de signature (date, heure, code vérifié, empreinte du document).</span> Si le locataire tarde à signer, des rappels partent tout seuls après 3, 7 et 11 jours." },
     },
     {
       id: 'ancien-locataire', num: '05', titre: 'Ajouter un locataire déjà présent depuis longtemps',
       chemin: 'Menu Locataires → bouton « + Locataire déjà en place »',
-      extra: "Un formulaire court, fait pour les locataires qui ont déjà un bail papier : le logement, son nom, son email, son téléphone, sa <b>vraie date d'arrivée</b> (même si c'était il y a 2 ou 3 ans), la date de fin, le loyer, la caution et le jour de paiement. Pas de signature à refaire : il reçoit directement par email son identifiant et son mot de passe, et peut voir son bail, ses loyers et ses reçus.",
+      extra: "Même identité complète qu'un nouveau locataire (pièce d'identité et photo comprises), puis sa <b>vraie date d'arrivée</b> (même si c'était il y a 2 ou 3 ans), la date de fin, le loyer, la caution et le jour de paiement. Son bail doit être signé dans tous les cas, au choix : <b>il signe électroniquement à sa première connexion</b> (son espace s'ouvre sur le bail à lire et à signer avec un code), ou <b>vous joignez le scan de son bail papier</b> déjà signé, qui fait foi.",
       note: { type: 'tip', texte: "<span class='ex'>Exemple : Moussa habite déjà dans l'immeuble depuis 2024. Vous le créez aujourd'hui avec la date de début « 2024 ». Comme ce n'est pas le mois en cours, l'application le suit normalement dès sa création — elle ne va pas attendre.</span>" },
     },
     {
@@ -148,13 +150,14 @@ export class Guide {
     },
     {
       id: 'renouvellement', num: '08', titre: 'Prolonger un bail qui se termine',
-      chemin: "Menu Contrats → ouvrir le locataire → « Renouveler »",
+      chemin: "Menu Contrats → ouvrir le locataire → « Préparer un avenant de renouvellement »",
       etapes: [
         { texte: "Vous mettez la <b>nouvelle date de fin</b>." },
-        { texte: "Si le loyer change, vous le mettez à jour (sinon, laissez vide)." },
-        { texte: "Vous confirmez." },
+        { texte: "Si le loyer ou la caution change, vous le mettez à jour (sinon, laissez vide)." },
+        { texte: "Vous créez l'<b>avenant</b> et vous le signez pour l'agence." },
+        { texte: "Le locataire le lit et le signe avec un code reçu par email (de chez lui, ou sur place)." },
       ],
-      note: { type: 'tip', texte: "Le locataire garde le même compte et tout ce qu'il a déjà payé reste dans son historique. Pas besoin de tout recréer." },
+      note: { type: 'tip', texte: "Le contrat signé n'est jamais modifié en douce : la nouvelle date et le nouveau loyer ne s'appliquent qu'une fois l'avenant signé par les deux. Le locataire garde le même compte et tout son historique." },
     },
     {
       id: 'acces', num: '09', titre: 'Un locataire a oublié son mot de passe',

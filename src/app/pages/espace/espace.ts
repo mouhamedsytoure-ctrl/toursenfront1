@@ -8,28 +8,37 @@ import { environment } from '../../../environments/environment';
 import { Api, fcfa } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { Profil } from '../profil/profil';
-import { SignaturePad } from '../../shared/signature-pad';
+import { SignaturePreneur } from '../../shared/signature-preneur';
 
 @Component({
   selector: 'app-espace',
   standalone: true,
-  imports: [FormsModule, SlicePipe, Profil, SignaturePad],
+  imports: [FormsModule, SlicePipe, Profil, SignaturePreneur],
   template: `
     <header class="top">
       <a class="brandbox" (click)="apropos()"><img [src]="logo" alt="SITS"/></a>
       <div class="me">{{ auth.user()?.name }} <button class="lo" (click)="logout()">Déconnexion</button></div>
     </header>
 
-    @if (!loading() && signatureObligatoire()) {
+    @if (!loading() && contrat()?.signature_preneur_attendue) {
       <div class="wrap">
         <div class="signgate">
           <h1 class="ptitle">Signez votre contrat</h1>
-          <p class="muted">Votre agence a signé votre contrat de location. Il ne manque plus que votre
-            signature pour le finaliser — signez ci-dessous avec le doigt ou la souris. Vous recevrez
-            ensuite le contrat complet par email, et pourrez accéder au reste de votre espace.</p>
+          <p class="muted">Votre agence a signé votre contrat de location. Lisez-le en entier ci-dessous, puis
+            signez-le. Vous recevrez ensuite le contrat complet par email et accéderez au reste de votre espace.</p>
           <div class="card">
-            <app-signature-pad (signed)="signerContrat($event)"/>
-            @if (signatureErreur()) { <div class="err">{{ signatureErreur() }}</div> }
+            <app-signature-preneur base="/contrats" [id]="contrat().id" (signe)="charger()"/>
+          </div>
+        </div>
+      </div>
+    } @else if (!loading() && avenant()) {
+      <div class="wrap">
+        <div class="signgate">
+          <h1 class="ptitle">Signez l'avenant à votre contrat</h1>
+          <p class="muted">Votre agence vous propose un avenant (renouvellement de votre bail). Lisez-le en entier,
+            puis signez-le. Il ne prendra effet qu'après votre signature.</p>
+          <div class="card">
+            <app-signature-preneur base="/avenants" [id]="avenant().id" (signe)="charger()"/>
           </div>
         </div>
       </div>
@@ -132,10 +141,12 @@ import { SignaturePad } from '../../shared/signature-pad';
 
           <div class="card">
             <h3>Signature</h3>
-            @if (!contrat().signature_bailleur) {
-              <p class="muted">Votre contrat n'est pas encore prêt à signer (en attente de l'agence).</p>
+            @if (contrat().mode_signature === 'papier') {
+              <p class="muted">✓ Bail papier signé par vous et par l'agence, conservé dans votre dossier.</p>
+            } @else if (contrat().est_entierement_signe) {
+              <p class="muted">✓ Contrat entièrement signé, par vous et par l'agence. Le PDF téléchargeable contient le certificat de signature.</p>
             } @else {
-              <p class="muted">✓ Contrat entièrement signé, par vous et par l'agence.</p>
+              <p class="muted">Votre contrat n'est pas encore prêt à signer (en attente de l'agence).</p>
             }
           </div>
         }
@@ -253,7 +264,7 @@ export class Espace implements OnInit {
   rObjet = ''; rDesc = ''; rPrio = 'normale';
   fcfa = fcfa;
   recuCible = signal<number | null>(null);
-  signatureErreur = signal<string | null>(null);
+  private _avenant = signal<any>(null);
 
   constructor(private api: Api, private http: HttpClient, public auth: AuthService, private route: ActivatedRoute) {}
 
@@ -273,16 +284,15 @@ export class Espace implements OnInit {
   contrat() { return this._contrat(); }
   paiements() { return this._paiements(); }
   paye() { return this._paye(); }
-  signatureObligatoire() {
-    const c = this._contrat();
-    return !!c && !!c.signature_bailleur && !c.signature_preneur;
-  }
+  // avenant signe par l'agence, qui attend le locataire (bloque l'espace comme le contrat)
+  avenant() { return this._avenant(); }
 
   async charger() {
     this.loading.set(true);
     try {
       const d: any = await this.api.get('/locataire/contrat');
       this._contrat.set(d.contrat);
+      this._avenant.set(d.avenant_a_signer || null);
       this._paiements.set(d.paiements || []);
       this.periode = d.periode;
       this._paye.set(!!d.paye_ce_mois);
@@ -290,15 +300,6 @@ export class Espace implements OnInit {
   }
   async chargerReclams() { try { this.reclams.set(await this.api.get('/reclamations')); } catch {} }
 
-  async signerContrat(signature: string) {
-    this.signatureErreur.set(null);
-    try {
-      await this.api.post('/contrats/' + this.contrat().id + '/signer', { role: 'preneur', signature });
-      await this.charger();
-    } catch (e: any) {
-      this.signatureErreur.set(e?.error?.message || "Impossible d'enregistrer la signature.");
-    }
-  }
 
   totalPaye() { return this._paiements().filter(p => p.statut === 'paye').reduce((s, p) => s + Number(p.montant || 0), 0); }
   moisRestants() {

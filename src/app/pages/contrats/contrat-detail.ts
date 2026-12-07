@@ -96,7 +96,7 @@ const PIECES: Record<string, string> = {
           <button class="btn ghost" (click)="ouvrir('/contrats/' + ct.id + '/pdf')">Ouvrir le scan</button>
         } @else if (!ct.signature_bailleur) {
           <p class="muted">L'agence n'a pas encore signé ce contrat.</p>
-          <label class="chk"><input type="checkbox" [(ngModel)]="enregistrerParDefaut"/> Enregistrer comme signature par défaut de l'agence</label>
+          @if (estSuperAdmin()) { <label class="chk"><input type="checkbox" [(ngModel)]="enregistrerParDefaut"/> Enregistrer comme signature par défaut de l'agence</label> }
           <app-signature-pad (signed)="signerBailleur($event)"/>
           @if (ct.deja_en_place) {
             <p class="muted" style="margin-top:12px">Ce locataire a déjà un bail papier signé ? Joignez-en le scan à la place :</p>

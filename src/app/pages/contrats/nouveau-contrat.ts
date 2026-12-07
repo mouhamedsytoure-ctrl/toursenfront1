@@ -2,6 +2,7 @@ import { Component, signal, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
+import { AuthService } from '../../core/auth.service';
 import { SignaturePad } from '../../shared/signature-pad';
 import { IdentitePreneur } from '../../shared/identite-preneur';
 import { SignaturePreneur } from '../../shared/signature-preneur';
@@ -85,7 +86,7 @@ import { SignaturePreneur } from '../../shared/signature-preneur';
         <div class="card">
           <h3>Signature de l'agence</h3>
           <p class="hint">Signez ci-dessous en tant que bailleur (SITS SUARL). Le locataire signera ensuite, sur place ou depuis chez lui.</p>
-          <label class="chk"><input type="checkbox" [(ngModel)]="enregistrerParDefaut"/> Enregistrer comme signature par défaut de l'agence (ne plus redemander pour les prochains contrats)</label>
+          @if (estSuperAdmin()) { <label class="chk"><input type="checkbox" [(ngModel)]="enregistrerParDefaut"/> Enregistrer comme signature par défaut de l'agence (ne plus redemander pour les prochains contrats)</label> }
           <app-signature-pad (signed)="signerBailleur($event)"/>
           @if (signatureErreur()) { <div class="err">{{ signatureErreur() }}</div> }
         </div>
@@ -173,7 +174,9 @@ export class NouveauContrat implements OnInit {
   };
   moisCaution: number | null = 3;
 
-  constructor(private api: Api, private router: Router) {}
+  constructor(private api: Api, private router: Router, private auth: AuthService) {}
+  // seul le super admin peut fixer la signature par defaut de l'agence
+  estSuperAdmin() { return this.auth.role() === 'super_admin'; }
   async ngOnInit() { this.immeubles.set(await this.api.get('/immeubles')); }
   back() { this.router.navigate(['/app/contrats']); }
 

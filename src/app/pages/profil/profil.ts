@@ -2,11 +2,12 @@ import { Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
+import { SignaturePad } from '../../shared/signature-pad';
 
 @Component({
   selector: 'app-profil',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, SignaturePad],
   template: `
     <div class="wrap">
       <h3 class="ttl">Mon profil</h3>
@@ -43,6 +44,29 @@ import { AuthService } from '../../core/auth.service';
         <button class="btn btn-ink" [disabled]="codeSaving()" (click)="changerCode()">
           {{ codeSaving() ? 'Enregistrement...' : 'Changer le code' }}
         </button>
+
+        <h3 class="ttl" style="margin-top:28px">Signature de l'agence (bailleur)</h3>
+        <p class="hint">Apposée automatiquement sur chaque nouveau contrat et avenant. La changer ne modifie pas
+          les documents déjà signés : ils restent figés avec la signature d'origine.</p>
+        @if (sigAgence(); as s) {
+          <img class="sig" [src]="s.signature" alt="Signature actuelle de l'agence"/>
+          <p class="hint">Enregistrée par {{ s.enregistre_par || '—' }} le {{ dateFr(s.updated_at) }}.</p>
+        } @else {
+          <p class="hint"><b>Aucune signature enregistrée</b> : l'agence devra signer chaque contrat à la main.</p>
+        }
+        @if (!sigEdition()) {
+          <div class="row">
+            <button class="btn btn-ink" (click)="sigEdition.set(true); sigErr.set(null); sigOk.set(null)">
+              {{ sigAgence() ? 'Changer la signature' : 'Enregistrer une signature' }}</button>
+            @if (sigAgence()) { <button class="btn ghost danger" (click)="supprimerSignature()">Supprimer</button> }
+          </div>
+        } @else {
+          <p class="hint">Signez ci-dessous au nom de SITS SUARL, puis validez.</p>
+          <app-signature-pad (signed)="enregistrerSignature($event)"/>
+          <button class="lien" (click)="sigEdition.set(false)">Annuler</button>
+        }
+        @if (sigErr()) { <div class="err">{{ sigErr() }}</div> }
+        @if (sigOk()) { <div class="ok">{{ sigOk() }}</div> }
       }
     </div>
   `,
@@ -55,6 +79,11 @@ import { AuthService } from '../../core/auth.service';
     .err{color:var(--bad);margin:10px 0;font-size:13px}
     .ok{color:var(--ok);margin:10px 0;background:#E7F1EC;padding:10px;border-radius:10px;font-size:13px}
     .btn{margin-top:8px}
+    .sig{max-width:260px;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;margin:4px 0}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .ghost{background:#fff;border:1px solid var(--ink);color:var(--ink)}
+    .ghost.danger{border-color:var(--bad);color:var(--bad)}
+    .lien{background:none;border:none;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;margin-top:8px;font-size:13px}
   `],
 })
 export class Profil implements OnInit {
@@ -69,6 +98,11 @@ export class Profil implements OnInit {
   codeErr = signal<string | null>(null);
   codeOk = signal<string | null>(null);
 
+  sigAgence = signal<any>(null);
+  sigEdition = signal(false);
+  sigErr = signal<string | null>(null);
+  sigOk = signal<string | null>(null);
+
   constructor(private api: Api, public auth: AuthService) {}
 
   ngOnInit() {
@@ -76,6 +110,39 @@ export class Profil implements OnInit {
     this.f.name = u?.name || '';
     this.f.email = u?.email || '';
     this.f.telephone = u?.telephone || '';
+    if (this.auth.role() === 'super_admin') this.chargerSignature();
+  }
+
+  async chargerSignature() {
+    try { this.sigAgence.set(await this.api.get('/signature-agence')); } catch { this.sigAgence.set(null); }
+  }
+
+  async enregistrerSignature(signature: string) {
+    this.sigErr.set(null); this.sigOk.set(null);
+    try {
+      this.sigAgence.set(await this.api.put('/signature-agence', { signature }));
+      this.sigEdition.set(false);
+      this.sigOk.set('Nouvelle signature enregistrée : elle sera utilisée pour les prochains contrats et avenants.');
+    } catch (e: any) {
+      this.sigErr.set(e?.error?.message || "Impossible d'enregistrer la signature.");
+    }
+  }
+
+  async supprimerSignature() {
+    if (!confirm("Supprimer la signature de l'agence ? Il faudra signer chaque nouveau contrat à la main.")) return;
+    this.sigErr.set(null); this.sigOk.set(null);
+    try {
+      await this.api.del('/signature-agence');
+      this.sigAgence.set(null);
+      this.sigOk.set('Signature supprimée.');
+    } catch (e: any) {
+      this.sigErr.set(e?.error?.message || 'Suppression impossible.');
+    }
+  }
+
+  dateFr(v: any): string {
+    const d = new Date(v);
+    return !v || isNaN(+d) ? '—' : d.toLocaleDateString('fr-FR') + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
   }
 
   async save() {

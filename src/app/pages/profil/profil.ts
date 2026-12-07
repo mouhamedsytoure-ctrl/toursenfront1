@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { SignaturePad } from '../../shared/signature-pad';
+import { signatureDepuisImage } from '../../shared/fichiers';
 
 @Component({
   selector: 'app-profil',
@@ -54,16 +55,27 @@ import { SignaturePad } from '../../shared/signature-pad';
         } @else {
           <p class="hint"><b>Aucune signature enregistrée</b> : l'agence devra signer chaque contrat à la main.</p>
         }
-        @if (!sigEdition()) {
+        @if (sigApercu(); as apercu) {
+          <p class="hint">Aperçu de la signature importée (fond retiré, recadrée) :</p>
+          <div class="apercu"><img [src]="apercu" alt="Aperçu"/></div>
           <div class="row">
-            <button class="btn btn-ink" (click)="sigEdition.set(true); sigErr.set(null); sigOk.set(null)">
-              {{ sigAgence() ? 'Changer la signature' : 'Enregistrer une signature' }}</button>
-            @if (sigAgence()) { <button class="btn ghost danger" (click)="supprimerSignature()">Supprimer</button> }
+            <button class="btn btn-ink" (click)="enregistrerSignature(apercu)">Utiliser cette signature</button>
+            <button class="btn ghost" (click)="sigApercu.set(null)">Annuler</button>
           </div>
-        } @else {
+        } @else if (sigEdition() === 'dessin') {
           <p class="hint">Signez ci-dessous au nom de SITS SUARL, puis validez.</p>
           <app-signature-pad (signed)="enregistrerSignature($event)"/>
-          <button class="lien" (click)="sigEdition.set(false)">Annuler</button>
+          <button class="lien" (click)="sigEdition.set(null)">Annuler</button>
+        } @else {
+          <div class="choix">
+            <label class="btn btn-ink">📷 Importer une image de signature
+              <input type="file" hidden accept="image/jpeg,image/png,image/webp" (change)="importerSignature($event)"/></label>
+            <button class="btn ghost" (click)="sigEdition.set('dessin'); sigErr.set(null); sigOk.set(null)">✍️ Signer à l'écran</button>
+            @if (sigAgence()) { <button class="btn ghost danger" (click)="supprimerSignature()">Supprimer</button> }
+          </div>
+          <p class="hint astuce">Le plus simple : signer au stylo noir ou bleu foncé sur une feuille blanche, prendre la photo
+            bien à plat et bien éclairée (ou exporter l'image depuis une tablette / Samsung Note), puis l'importer ici.
+            Le fond est retiré automatiquement.</p>
         }
         @if (sigErr()) { <div class="err">{{ sigErr() }}</div> }
         @if (sigOk()) { <div class="ok">{{ sigOk() }}</div> }
@@ -80,7 +92,11 @@ import { SignaturePad } from '../../shared/signature-pad';
     .ok{color:var(--ok);margin:10px 0;background:#E7F1EC;padding:10px;border-radius:10px;font-size:13px}
     .btn{margin-top:8px}
     .sig{max-width:260px;width:100%;background:#fff;border:1px solid var(--line);border-radius:8px;margin:4px 0}
-    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row,.choix{display:flex;gap:10px;flex-wrap:wrap}
+    .choix .btn{cursor:pointer}
+    .apercu{background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+    .apercu img{max-width:100%;max-height:160px}
+    .astuce{margin-top:10px}
     .ghost{background:#fff;border:1px solid var(--ink);color:var(--ink)}
     .ghost.danger{border-color:var(--bad);color:var(--bad)}
     .lien{background:none;border:none;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;margin-top:8px;font-size:13px}
@@ -99,7 +115,8 @@ export class Profil implements OnInit {
   codeOk = signal<string | null>(null);
 
   sigAgence = signal<any>(null);
-  sigEdition = signal(false);
+  sigEdition = signal<'dessin' | null>(null);
+  sigApercu = signal<string | null>(null);
   sigErr = signal<string | null>(null);
   sigOk = signal<string | null>(null);
 
@@ -121,11 +138,22 @@ export class Profil implements OnInit {
     this.sigErr.set(null); this.sigOk.set(null);
     try {
       this.sigAgence.set(await this.api.put('/signature-agence', { signature }));
-      this.sigEdition.set(false);
+      this.sigEdition.set(null);
+      this.sigApercu.set(null);
       this.sigOk.set('Nouvelle signature enregistrée : elle sera utilisée pour les prochains contrats et avenants.');
     } catch (e: any) {
       this.sigErr.set(e?.error?.message || "Impossible d'enregistrer la signature.");
     }
+  }
+
+  async importerSignature(ev: Event) {
+    this.sigErr.set(null); this.sigOk.set(null);
+    const input = ev.target as HTMLInputElement;
+    const fichier = input.files?.[0];
+    input.value = ''; // permet de re-choisir le meme fichier apres un essai
+    if (!fichier) return;
+    try { this.sigApercu.set(await signatureDepuisImage(fichier)); }
+    catch (e: any) { this.sigErr.set(e?.message || 'Image illisible.'); }
   }
 
   async supprimerSignature() {

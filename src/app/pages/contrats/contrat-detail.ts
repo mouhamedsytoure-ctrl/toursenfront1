@@ -1,4 +1,3 @@
-import { SlicePipe } from '@angular/common';
 import { Component, signal, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +24,7 @@ const PIECES: Record<string, string> = {
 @Component({
   selector: 'app-contrat-detail',
   standalone: true,
-  imports: [RouterLink, SlicePipe, FormsModule, SignaturePad, SignaturePreneur],
+  imports: [RouterLink, FormsModule, SignaturePad, SignaturePreneur],
   template: `
     <a routerLink="/app/contrats" class="back">← Contrats</a>
     @if (loading()) { <p class="muted">Chargement...</p> }
@@ -45,15 +44,15 @@ const PIECES: Record<string, string> = {
         <div><span>Téléphone</span><b>{{ ct.preneur_telephone || '—' }}</b></div>
         <div><span>Email de contact</span><b>{{ ct.preneur_email || '—' }}</b></div>
         <div><span>Identifiant de connexion</span><b>{{ ct.locataire?.email || '—' }}</b></div>
-        <div><span>Né(e) le</span><b>{{ (ct.preneur_date_naissance | slice:0:10) || '—' }} {{ ct.preneur_lieu_naissance ? 'à ' + ct.preneur_lieu_naissance : '' }}</b></div>
+        <div><span>Né(e) le</span><b>{{ d(ct.preneur_date_naissance) || '—' }} {{ ct.preneur_lieu_naissance ? 'à ' + ct.preneur_lieu_naissance : '' }}</b></div>
         <div><span>Adresse</span><b>{{ ct.preneur_adresse || '—' }}</b></div>
         <div><span>Profession</span><b>{{ ct.preneur_profession || '—' }}</b></div>
         <div><span>Nationalité</span><b>{{ ct.preneur_nationalite || '—' }}</b></div>
         <div><span>Pièce</span><b>{{ pieceLabel(ct) }} {{ ct.preneur_piece_numero || '—' }}</b></div>
         <div><span>Expiration de la pièce</span>
-          <b [class.rouge]="pieceExpiree(ct)">{{ (ct.preneur_piece_expiration | slice:0:10) || '—' }} {{ pieceExpiree(ct) ? '(expirée)' : '' }}</b></div>
+          <b [class.rouge]="pieceExpiree(ct)">{{ d(ct.preneur_piece_expiration) || '—' }} {{ pieceExpiree(ct) ? '(expirée)' : '' }}</b></div>
         <div><span>Loyer</span><b>{{ fcfa(ct.montant_loyer) }} FCFA</b></div>
-        <div><span>Période</span><b>{{ ct.date_debut | slice:0:10 }} → {{ ct.date_fin | slice:0:10 }}</b></div>
+        <div><span>Période</span><b>{{ d(ct.date_debut) }} → {{ d(ct.date_fin) }}</b></div>
       </div>
 
       <div class="actions">
@@ -106,11 +105,11 @@ const PIECES: Record<string, string> = {
           }
           @if (signatureErreur()) { <div class="err">{{ signatureErreur() }}</div> }
         } @else if (!ct.signature_preneur) {
-          <p class="muted">✓ Signé par l'agence le {{ ct.signe_bailleur_le | slice:0:16 }} ({{ methode(ct.preuve_bailleur) }}).
+          <p class="muted">✓ Signé par l'agence le {{ dh(ct.signe_bailleur_le) }} ({{ methode(ct.preuve_bailleur) }}).
             En attente du locataire.</p>
           <img class="sig" [src]="ct.signature_bailleur" alt="Signature de l'agence"/>
           @if (ct.relances_signature > 0) {
-            <p class="muted">{{ ct.relances_signature }} rappel(s) automatique(s) envoyé(s), dernier le {{ ct.derniere_relance_le | slice:0:10 }}.</p>
+            <p class="muted">{{ ct.relances_signature }} rappel(s) automatique(s) envoyé(s), dernier le {{ d(ct.derniere_relance_le) }}.</p>
           }
           @if (!surPlaceOuvert()) {
             <div class="actions">
@@ -119,7 +118,12 @@ const PIECES: Record<string, string> = {
                 {{ invitationBusy() ? 'Envoi...' : (ct.email_invitation_envoye_le ? 'Renvoyer ses accès par email' : 'Envoyer ses accès par email') }}
               </button>
             </div>
-            @if (ct.email_invitation_envoye_le) { <p class="muted">Accès envoyés le {{ ct.email_invitation_envoye_le | slice:0:16 }}.</p> }
+            @if (ct.email_invitation_envoye_le) { <p class="muted">Accès envoyés le {{ dh(ct.email_invitation_envoye_le) }}.</p> }
+            @if (ct.deja_en_place) {
+              <p class="muted">Ce locataire a déjà un bail papier signé ? Joignez-en le scan : il remplacera la signature électronique.</p>
+              <label class="btn ghost">Joindre le bail papier signé
+                <input type="file" hidden [accept]="types" (change)="ajouterDocument($event, 'bail_papier')"/></label>
+            }
           } @else {
             <app-signature-preneur base="/contrats" [id]="ct.id" [surPlace]="true" (signe)="load()"/>
             <button class="lien" (click)="surPlaceOuvert.set(false)">Annuler</button>
@@ -128,9 +132,9 @@ const PIECES: Record<string, string> = {
         } @else {
           <p class="muted">✓ Contrat signé par les deux parties. Le PDF a été figé au moment de la dernière signature, avec son certificat.</p>
           <div class="grid2">
-            <div><span>Agence — {{ ct.signe_bailleur_le | slice:0:16 }}</span><img class="sig" [src]="ct.signature_bailleur" alt=""/>
+            <div><span>Agence — {{ dh(ct.signe_bailleur_le) }}</span><img class="sig" [src]="ct.signature_bailleur" alt=""/>
               <small class="muted">{{ methode(ct.preuve_bailleur) }}</small></div>
-            <div><span>Locataire — {{ ct.signe_preneur_le | slice:0:16 }}</span><img class="sig" [src]="ct.signature_preneur" alt=""/>
+            <div><span>Locataire — {{ dh(ct.signe_preneur_le) }}</span><img class="sig" [src]="ct.signature_preneur" alt=""/>
               <small class="muted">{{ methode(ct.preuve_preneur) }}{{ ct.preuve_preneur?.code_envoye_a ? ' · code vérifié (' + ct.preuve_preneur.code_envoye_a + ')' : '' }}{{ ct.preuve_preneur?.ip ? ' · IP ' + ct.preuve_preneur.ip : '' }}</small></div>
           </div>
           @if (empreinte(ct); as h) { <p class="hash">Empreinte SHA-256 du PDF signé : {{ h }}</p> }
@@ -148,7 +152,7 @@ const PIECES: Record<string, string> = {
                 <span class="badge" [class.okb]="a.statut==='signe'" [class.warn]="a.statut==='en_attente'" [class.muted2]="a.statut==='annule'">
                   {{ a.statut === 'signe' ? 'Signé' : (a.statut === 'annule' ? 'Annulé' : 'En attente') }}</span>
               </div>
-              <p class="muted">Fin : {{ a.ancienne_date_fin | slice:0:10 }} → <b>{{ a.nouvelle_date_fin | slice:0:10 }}</b>
+              <p class="muted">Fin : {{ d(a.ancienne_date_fin) }} → <b>{{ d(a.nouvelle_date_fin) }}</b>
                 @if (different(a.nouveau_loyer, a.ancien_loyer)) { · Loyer : {{ fcfa(a.ancien_loyer) }} → <b>{{ fcfa(a.nouveau_loyer) }}</b> FCFA }
                 @if (different(a.nouvelle_caution, a.ancienne_caution)) { · Caution : {{ fcfa(a.ancienne_caution) }} → <b>{{ fcfa(a.nouvelle_caution) }}</b> FCFA }</p>
               <div class="actions petit">
@@ -493,6 +497,18 @@ export class ContratDetail implements OnInit, OnDestroy {
   pieceLabel(c: any) { return PIECES[c.preneur_piece_type] || ''; }
   pieceExpiree(c: any) { return !!c.preneur_piece_expiration && c.preneur_piece_expiration.slice(0, 10) < new Date().toISOString().slice(0, 10); }
   methode(p: any) { return p?.methode ? (METHODES[p.methode] || p.methode) : 'avant la mise en place des preuves'; }
+  // "2026-04-12" / "2026-04-12T00:00:00.000000Z" -> "12/04/2026" (date seule, sans decalage horaire)
+  d(v: any): string {
+    if (!v) return '';
+    const [a, m, j] = String(v).slice(0, 10).split('-');
+    return j && m && a ? `${j}/${m}/${a}` : '';
+  }
+  // horodatage -> "06/12/2026 à 21:11" (heure locale du navigateur)
+  dh(v: any): string {
+    const x = new Date(v);
+    if (!v || isNaN(+x)) return '';
+    return x.toLocaleDateString('fr-FR') + ' à ' + x.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
   // photo de piece des anciens contrats (avant le dossier securise)
   piece(): string | null { const m = (this.c()?.medias || []).find((x: any) => x.libelle === 'piece_identite' && x.url); return m?.url || null; }
   bg(c: any) { return c.statut === 'resilie' ? '#FBE3E0' : (c.est_bloque ? '#FBEEDD' : '#E7F1EC'); }

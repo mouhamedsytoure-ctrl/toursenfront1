@@ -1,4 +1,4 @@
-import { Component, signal, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, signal, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../../core/api.service';
@@ -143,7 +143,7 @@ export class LocataireExistant implements OnInit {
     mode_signature: '', bail_papier: null,
   };
 
-  constructor(private api: Api, private router: Router) {}
+  constructor(private api: Api, private router: Router, private cdr: ChangeDetectorRef) {}
   async ngOnInit() { this.immeubles.set(await this.api.get('/immeubles')); }
   back() { this.router.navigate(['/app/locataires']); }
 
@@ -164,6 +164,7 @@ export class LocataireExistant implements OnInit {
     if (!fichier) { this.f.bail_papier = null; return; }
     try { this.f.bail_papier = await fichierVersDataUrl(fichier, 12); }
     catch (e: any) { this.f.bail_papier = null; this.erreurBail.set(e?.message || 'Fichier illisible.'); }
+    this.cdr.markForCheck(); // appli sans zone.js : rafraichit "✓ Bail joint"
   }
 
   async save() {

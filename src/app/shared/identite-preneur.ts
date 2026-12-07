@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api } from '../core/api.service';
 import { TYPES_ACCEPTES, dateFutureOuAujourdhui, fichierVersDataUrl, majeur, telephoneValide } from './fichiers';
@@ -124,7 +124,11 @@ export class IdentitePreneur implements OnInit {
   // 18 ans minimum
   annees = Array.from({ length: new Date().getFullYear() - 1919 - 18 }, (_, i) => new Date().getFullYear() - 18 - i);
 
-  constructor(private api: Api) {}
+  // appli sans zone.js : apres un await, une modification de "f" (objet simple) doit
+  // signaler explicitement a Angular que l'affichage est a rafraichir
+  private requete = 0;
+
+  constructor(private api: Api, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.f.preneur_piece_type ||= 'cni';
@@ -144,6 +148,7 @@ export class IdentitePreneur implements OnInit {
     if (!fichier) { this.f[champ] = null; return; }
     try { this.f[champ] = await fichierVersDataUrl(fichier); }
     catch (e: any) { this.f[champ] = null; this.erreurFichier.set(e?.message || 'Fichier illisible.'); }
+    this.cdr.markForCheck();
   }
 
   async verifier() {
@@ -152,9 +157,12 @@ export class IdentitePreneur implements OnInit {
       if (this.f[k]) corps[k] = this.f[k];
     }
     if (!corps.preneur_email && !corps.preneur_telephone && !corps.preneur_piece_numero) return;
+    // seule la reponse a la derniere verification compte : une reponse plus ancienne qui
+    // arriverait en retard ne doit pas effacer un doublon trouve entre-temps
+    const numero = ++this.requete;
     try {
       const r: any = await this.api.post('/contrats/verifier-doublon', corps);
-      this.doublons.set(r?.doublons || []);
+      if (numero === this.requete) this.doublons.set(r?.doublons || []);
     } catch { /* verification indicative : le serveur refera le controle a l'envoi */ }
   }
 

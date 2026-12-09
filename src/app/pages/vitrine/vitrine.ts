@@ -55,7 +55,7 @@ import { Api } from '../../core/api.service';
                   @if (cover(im); as c) {
                     <img [src]="c" alt="{{ im.nom }}"/>
                   } @else {
-                    <div class="noimg">🏢</div>
+                    <div class="noimg">SITS</div>
                   }
                   <div class="card-overlay"></div>
                   <span class="cbadge" [class.dispo]="(im.disponibles_count||0)>0" [class.full]="(im.disponibles_count||0)===0">
@@ -64,13 +64,13 @@ import { Api } from '../../core/api.service';
                 </div>
                 <div class="card-body">
                   <h3>{{ im.nom }}</h3>
-                  <p class="cloc">📍 {{ im.adresse ? im.adresse + ', ' : '' }}{{ im.ville || 'Dakar' }}</p>
+                  <p class="cloc">{{ im.adresse ? im.adresse + ', ' : '' }}{{ im.ville || 'Dakar' }}</p>
                   <div class="card-footer">
                     <span class="voir">Voir les détails →</span>
                   </div>
                   <div class="card-phones" (click)="$event.stopPropagation()">
-                    <a class="phone-link" href="tel:+221775660377">📞 77 566 03 77</a>
-                    <a class="phone-link" href="tel:+221777353772">📞 77 735 37 72</a>
+                    <a class="phone-link" href="tel:+221775660377">77 566 03 77</a>
+                    <a class="phone-link" href="tel:+221777353772">77 735 37 72</a>
                   </div>
                 </div>
               </a>
@@ -87,17 +87,17 @@ import { Api } from '../../core/api.service';
         <h2 class="stitle light">Déjà locataire ?</h2>
         <div class="feats">
           <div class="feat reveal">
-            <div class="feat-ico">📄</div>
+            <div class="feat-ico">01</div>
             <h3>Votre contrat</h3>
             <p>Consultez votre bail et les détails de votre logement à tout moment.</p>
           </div>
           <div class="feat reveal" style="animation-delay:120ms">
-            <div class="feat-ico">💰</div>
+            <div class="feat-ico">02</div>
             <h3>Payer le loyer</h3>
             <p>Réglez votre loyer en ligne et téléchargez votre quittance immédiatement.</p>
           </div>
           <div class="feat reveal" style="animation-delay:240ms">
-            <div class="feat-ico">🛠</div>
+            <div class="feat-ico">03</div>
             <h3>Réclamations</h3>
             <p>Signalez un problème et suivez son traitement en temps réel.</p>
           </div>
@@ -118,9 +118,9 @@ import { Api } from '../../core/api.service';
         </div>
         <div>
           <p class="ftitle">Contact</p>
-          <p>📍 Rue 13x12 Médina, Dakar</p>
-          <p>📞 77 566 03 77 / 77 735 37 72</p>
-          <p>✉️ sitssuarl&#64;gmail.com</p>
+          <p>Rue 13x12 Médina, Dakar</p>
+          <p>Tél. : 77 566 03 77 / 77 735 37 72</p>
+          <p>sitssuarl&#64;gmail.com</p>
         </div>
       </div>
       <p class="fcopy">© 2025 SITS SUARL. Tous droits réservés.</p>
@@ -262,7 +262,7 @@ import { Api } from '../../core/api.service';
       position:absolute; inset:0;
       background:linear-gradient(to top, rgba(0,0,0,.5) 0%, transparent 50%);
     }
-    .noimg { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:56px; }
+    .noimg { width:100%; height:100%; display:flex; align-items:center; justify-content:center;font-size:28px;font-weight:800;color:#8aa;background:#1f3a33}
     .cbadge {
       position:absolute; top:14px; right:14px; font-size:11px; font-weight:700;
       padding:5px 12px; border-radius:99px; letter-spacing:.2px;
@@ -299,7 +299,7 @@ import { Api } from '../../core/api.service';
       transition:background .2s, transform .2s;
     }
     .feat:hover { background:rgba(255,255,255,.09); transform:translateY(-4px); }
-    .feat-ico { font-size:36px; margin-bottom:14px; }
+    .feat-ico{font-size:22px;font-weight:800;color:var(--gold);margin-bottom:12px}
     .feat h3 { color:#fff; font-size:16px; font-weight:700; margin:0 0 10px; }
     .feat p { color:#7aaa94; font-size:14px; line-height:1.7; margin:0; }
 

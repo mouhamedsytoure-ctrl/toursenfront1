@@ -24,7 +24,7 @@ import { Api, fcfa } from '../../core/api.service';
     @else if (im(); as m) {
       <div class="hero-title">
         <h1>{{ m.nom }}</h1>
-        <div class="vl">📍 {{ m.adresse ? m.adresse + ', ' : '' }}{{ m.ville || 'Dakar' }}</div>
+        <div class="vl">{{ m.adresse ? m.adresse + ', ' : '' }}{{ m.ville || 'Dakar' }}</div>
         <a class="carte" [href]="lienCarte(m)" target="_blank" rel="noopener">Voir sur la carte</a>
       </div>
 
@@ -38,8 +38,8 @@ import { Api, fcfa } from '../../core/api.service';
         <div class="contact">
           <span>Une visite, une question ?</span>
           <div class="cbtns">
-            <a class="cbtn appel" [href]="'tel:' + TEL">📞 Appeler l'agence</a>
-            <a class="cbtn wa" [href]="lienWhatsapp(m)" target="_blank" rel="noopener">💬 WhatsApp</a>
+            <a class="cbtn appel" [href]="'tel:' + TEL">Appeler l'agence</a>
+            <a class="cbtn wa" [href]="lienWhatsapp(m)" target="_blank" rel="noopener">WhatsApp</a>
           </div>
         </div>
         <h2>Logements disponibles</h2>
@@ -55,7 +55,7 @@ import { Api, fcfa } from '../../core/api.service';
                 </div>
                 <div class="r">
                   <span class="badge">Disponible</span>
-                  <span class="photos-n">📷 {{ lgPhotos(l).length }}</span>
+                  <span class="photos-n">{{ lgPhotos(l).length }} photo(s)</span>
                 </div>
               </div>
             }

@@ -24,13 +24,24 @@ import { Api, fcfa } from '../../core/api.service';
     @else if (im(); as m) {
       <div class="hero-title">
         <h1>{{ m.nom }}</h1>
-        <div class="vl">{{ m.ville }}</div>
+        <div class="vl">📍 {{ m.adresse ? m.adresse + ', ' : '' }}{{ m.ville || 'Dakar' }}</div>
+        <a class="carte" [href]="lienCarte(m)" target="_blank" rel="noopener">Voir sur la carte</a>
       </div>
 
       <div class="wrap">
         @if (photos().length) {
           <div class="ph">@for (p of photos(); track p.id) { <img [src]="p.url" (click)="zoom(p.url)" alt=""/> }</div>
         }
+        @if (m.description) {
+          <div class="desc">{{ m.description }}</div>
+        }
+        <div class="contact">
+          <span>Une visite, une question ?</span>
+          <div class="cbtns">
+            <a class="cbtn appel" [href]="'tel:' + TEL">📞 Appeler l'agence</a>
+            <a class="cbtn wa" [href]="lienWhatsapp(m)" target="_blank" rel="noopener">💬 WhatsApp</a>
+          </div>
+        </div>
         <h2>Logements disponibles</h2>
         @if (etages().length === 0) { <p class="muted">Aucun logement disponible.</p> }
         @for (e of etages(); track e) {
@@ -39,7 +50,7 @@ import { Api, fcfa } from '../../core/api.service';
             @for (l of logementsOf(e); track l.id) {
               <div class="lg" (click)="ouvrir(l)">
                 <div>
-                  <div class="l1">{{ l.type }} {{ l.reference }}</div>
+                  <div class="l1">{{ typeLabel(l.type) }} {{ l.reference }}</div>
                   <div class="l2">{{ fcfa(l.loyer) }} FCFA / mois</div>
                 </div>
                 <div class="r">
@@ -82,6 +93,13 @@ import { Api, fcfa } from '../../core/api.service';
     .hero-title{position:relative;z-index:10;padding:32px 18px 20px;text-align:center}
     .hero-title h1{color:#fff;font-size:28px;margin:0 0 4px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
     .vl{color:#cfe0d9;font-size:15px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+    .carte{display:inline-block;margin-top:8px;color:var(--gold);font-size:13px;font-weight:600;text-decoration:none}
+    .desc{white-space:pre-line;color:#eef4f1;line-height:1.65;font-size:15px;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+    .contact{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:rgba(255,255,255,.12);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 16px;margin-bottom:6px;color:#fff;font-weight:600}
+    .cbtns{display:flex;gap:8px;flex-wrap:wrap}
+    .cbtn{text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:10px}
+    .cbtn.appel{background:var(--gold);color:var(--ink)}
+    .cbtn.wa{background:#25D366;color:#fff}
     /* --- contenu --- */
     .pad{position:relative;z-index:10;padding:24px;color:#fff}
     .muted{color:#cfe0d9}
@@ -130,5 +148,16 @@ export class VitrineDetail implements OnInit {
   etageLabel(e: number) { return e === 0 ? 'Rez-de-chaussée' : (e === 1 ? '1er étage' : e + 'e étage'); }
   ouvrir(l: any) { this._galTitre = `${l.type} ${l.reference}`; this.gallery.set(this.lgPhotos(l).map((p: any) => p.url)); }
   galTitre() { return this._galTitre; }
+  // numero de l'agence SITS SUARL (le meme que sur les contrats)
+  readonly TEL = '+221775660377';
+  typeLabel(t: string) {
+    return ({ mini_studio: 'Mini studio', studio: 'Studio', appartement: 'Appartement', local_commercial: 'Local commercial' } as any)[t] || t;
+  }
+  lienCarte(m: any) {
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${m.adresse || ''} ${m.ville || 'Dakar'} Sénégal`);
+  }
+  lienWhatsapp(m: any) {
+    return 'https://wa.me/221775660377?text=' + encodeURIComponent(`Bonjour, je suis intéressé(e) par un logement à la résidence ${m.nom} (${m.adresse || m.ville}). Est-il possible de visiter ?`);
+  }
   zoom(u: string) { this.big.set(u); }
 }

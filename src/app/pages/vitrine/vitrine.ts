@@ -64,7 +64,7 @@ import { Api } from '../../core/api.service';
                 </div>
                 <div class="card-body">
                   <h3>{{ im.nom }}</h3>
-                  <p class="cloc">📍 {{ im.ville || 'Dakar' }}</p>
+                  <p class="cloc">📍 {{ im.adresse ? im.adresse + ', ' : '' }}{{ im.ville || 'Dakar' }}</p>
                   <div class="card-footer">
                     <span class="voir">Voir les détails →</span>
                   </div>

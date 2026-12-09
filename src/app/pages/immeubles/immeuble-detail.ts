@@ -24,11 +24,30 @@ import { AuthService } from '../../core/auth.service';
     @else if (im(); as m) {
       <div class="hero-title">
         <h1>{{ m.nom }}</h1>
-        <div class="vl">{{ m.ville }}</div>
+        <div class="vl">{{ m.adresse ? m.adresse + ' — ' : '' }}{{ m.ville }}</div>
       </div>
+
+      @if (edition()) {
+        <div class="edit">
+          <h3>Informations affichées sur la vitrine</h3>
+          <label>Nom</label><input [(ngModel)]="eNom"/>
+          <label>Adresse</label><input [(ngModel)]="eAdresse" placeholder="Quartier, rue…"/>
+          <label>Ville</label><input [(ngModel)]="eVille"/>
+          <label>Description (visible par les visiteurs de la vitrine)</label>
+          <textarea rows="12" [(ngModel)]="eDesc" placeholder="Situation, atouts du quartier, types de logements…"></textarea>
+          @if (errEdit()) { <div class="errm">{{ errEdit() }}</div> }
+          <div class="edit-actions">
+            <button class="btn gold" [disabled]="saveEdit()" (click)="enregistrerInfos(m)">{{ saveEdit() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+            <button class="btn ink" (click)="edition.set(false)">Annuler</button>
+          </div>
+        </div>
+      } @else if (m.description) {
+        <div class="desc">{{ m.description }}</div>
+      }
 
       @if (admin()) {
         <div class="tools">
+          @if (!edition()) { <button class="btn gold" (click)="ouvrirEdition(m)">✏️ Modifier les infos</button> }
           <button class="btn ink" [disabled]="up()" (click)="pick('image/*','immeuble',m.id)">📷 Ajouter une photo</button>
           <button class="btn gold" [disabled]="up()" (click)="pick('video/*','immeuble',m.id)">🎥 Ajouter/Remplacer la vidéo</button>
           <button class="btn ink" [disabled]="up()" (click)="supprimerImmeuble(m)">🗑 Supprimer l'immeuble</button>
@@ -190,6 +209,12 @@ import { AuthService } from '../../core/auth.service';
     .lgform .btn{margin-top:12px}
     .btn.gold{background:var(--gold);color:var(--ink);border:none;border-radius:10px;padding:12px;font-weight:800;cursor:pointer}
     .errm{color:var(--bad);font-size:13px;margin-top:6px}
+    .desc{position:relative;z-index:10;white-space:pre-line;color:#eef4f1;line-height:1.6;font-size:14.5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px 16px;margin:0 auto 14px;max-width:900px}
+    .edit{position:relative;z-index:10;background:#fff;border-radius:14px;padding:16px;margin:0 auto 14px;max-width:900px}
+    .edit h3{margin:0 0 8px;color:var(--ink)}
+    .edit label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:10px 0 4px}
+    .edit input,.edit textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+    .edit-actions{display:flex;gap:10px;margin-top:12px}
     @media(max-width:560px){ .ph img{width:46%;height:90px} .gal img{width:46%} }
   `],
 })
@@ -207,6 +232,32 @@ export class ImmeubleDetail implements OnInit {
   constructor(private api: Api, private route: ActivatedRoute, private http: HttpClient, private auth: AuthService, private router: Router) {}
 
   admin() { const r = this.auth.role(); return r === 'admin' || r === 'super_admin'; }
+
+  // --- modification des infos affichees sur la vitrine ---
+  edition = signal(false);
+  saveEdit = signal(false);
+  errEdit = signal<string | null>(null);
+  eNom = ''; eAdresse = ''; eVille = ''; eDesc = '';
+  ouvrirEdition(m: any) {
+    this.eNom = m.nom || ''; this.eAdresse = m.adresse || ''; this.eVille = m.ville || ''; this.eDesc = m.description || '';
+    this.errEdit.set(null);
+    this.edition.set(true);
+  }
+  async enregistrerInfos(m: any) {
+    if (!this.eNom.trim()) { this.errEdit.set('Le nom est obligatoire.'); return; }
+    this.saveEdit.set(true);
+    this.errEdit.set(null);
+    try {
+      await this.api.put('/immeubles/' + m.id, {
+        nom: this.eNom.trim(), adresse: this.eAdresse.trim() || null, ville: this.eVille.trim() || 'Dakar',
+        description: this.eDesc.trim() || null,
+      });
+      this.edition.set(false);
+      await this.reload();
+    } catch (e: any) {
+      this.errEdit.set(e?.error?.message || 'Enregistrement impossible.');
+    } finally { this.saveEdit.set(false); }
+  }
 
   async ngOnInit() { await this.reload(); }
   async reload() {

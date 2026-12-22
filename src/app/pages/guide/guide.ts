@@ -167,7 +167,7 @@ export class Guide {
     },
     {
       id: 'fin-contrat', num: '10', titre: 'Un locataire s’en va (ou pose problème)',
-      extra: "Sur la fiche du contrat, 3 boutons :<br><br>— <b>Résilier</b> : le locataire est parti pour de bon. Sa chambre redevient disponible pour quelqu'un d'autre.<br>— <b>Bloquer</b> : il ne peut plus se connecter à l'application, mais son contrat reste actif (utile en cas de conflit, sans mettre fin au bail).<br>— <b>Archiver</b> : range le dossier de côté pour ne plus l'avoir dans les listes du quotidien.",
+      extra: "Sur la fiche du contrat, cliquez <b>Enregistrer le départ du locataire</b>, même s'il part avant la fin du bail. Indiquez la date de départ, le motif (départ anticipé, fin de bail…), la caution rendue et un commentaire (préavis, état des lieux, clés).<br><br>Le contrat est clôturé et <b>archivé avec tout son dossier</b> : paiements, documents signés, pièce d'identité, réclamations. Rien n'est supprimé : tout reste visible dans <b>Contrats → Archivés</b>. La chambre redevient disponible et l'accès du locataire est fermé.<br><br>— <b>Bloquer l'accès</b> : il ne peut plus se connecter, mais son contrat continue (utile en cas de conflit, sans mettre fin au bail).",
     },
     {
       id: 'equipe', num: '11', titre: 'Donner un accès à un secrétaire',
@@ -184,7 +184,7 @@ export class Guide {
       id: 'faq', num: '13', titre: 'Questions fréquentes',
       extra: `
         <b>Un locataire a perdu son mot de passe ?</b><br>Partie 9 — Réinitialiser l'accès.<br><br>
-        <b>Une chambre reste marquée « Louée » alors que le locataire est parti ?</b><br>Vérifiez que vous avez bien cliqué « Résilier » sur son contrat (partie 10).<br><br>
+        <b>Une chambre reste marquée « Louée » alors que le locataire est parti ?</b><br>Vérifiez que vous avez bien enregistré son départ sur son contrat (partie 10).<br><br>
         <b>Le tableau de bord dit qu'il y a un impayé qui n'en est pas un ?</b><br>Regardez la date d'arrivée du locataire dans son contrat — c'est elle qui décide si le mois compte ou pas.<br><br>
         <b>Chrome affiche un avertissement rouge « Dangereux » ?</b><br>Vérifiez bien l'adresse dans la barre du haut : elle doit être exactement <code>sits-immo.com</code>.`,
     },

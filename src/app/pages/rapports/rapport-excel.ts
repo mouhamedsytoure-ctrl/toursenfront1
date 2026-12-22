@@ -28,7 +28,7 @@ export async function exporterExcel(r: any): Promise<Blob> {
     ws.getRow(ligne).height = 24;
   };
   const titre = (ws: any, texte: string, sous: string) => {
-    ws.getCell('A1').value = texte; ws.getCell('A1').font = { name: 'Arial', size: 15, bold: true, color: { argb: ENCRE } };
+    ws.getCell('A1').value = (r.demo ? 'EXEMPLE (données fictives) — ' : '') + texte; ws.getCell('A1').font = { name: 'Arial', size: 15, bold: true, color: { argb: ENCRE } };
     ws.getCell('A2').value = sous; ws.getCell('A2').font = { ...F, italic: true, color: { argb: 'FF6E7B74' } };
   };
   const statutCellule = (c: any, s: string) => {
@@ -37,7 +37,7 @@ export async function exporterExcel(r: any): Promise<Blob> {
     c.font = { ...F, bold: !!col, color: { argb: col ? col[1] : 'FF8A948F' } };
     if (col) c.fill = plein(col[0]);
   };
-  const sous = `SITS SUARL · généré le ${r.genere_le}`;
+  const sous = r.demo ? 'EXEMPLE : locataires et paiements inventés, aucune donnée réelle' : `SITS SUARL · généré le ${r.genere_le}`;
 
   // ---- Synthese ----
   const syn = wb.addWorksheet('Synthèse', { properties: { tabColor: { argb: OR } } });

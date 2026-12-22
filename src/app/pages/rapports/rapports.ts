@@ -29,11 +29,13 @@ export const STATUTS: Record<string, string> = {
           <option [ngValue]="null">Toutes les maisons</option>
           @for (i of immeubles(); track i.id) { <option [ngValue]="i.id">{{ i.nom }}</option> }
         </select>
+        <button class="btn ghost" [class.on]="demo()" (click)="basculerDemo()">{{ demo() ? 'Revenir aux vrais chiffres' : 'Voir un exemple' }}</button>
         <button class="btn btn-ink" [disabled]="!r() || busy()" (click)="pdf()">PDF</button>
         <button class="btn btn-gold" [disabled]="!r() || busy()" (click)="excel()">Excel</button>
       </div>
     </div>
     @if (erreur()) { <p class="err">{{ erreur() }}</p> }
+    @if (demo()) { <div class="demo">EXEMPLE : vos vrais immeubles et logements, avec des locataires et des paiements inventés. Rien n'est enregistré. Le PDF et l'Excel portent la mention « EXEMPLE ».</div> }
 
     @if (loading()) { <p class="muted">Chargement...</p> }
     @else { @if (r(); as r) {
@@ -109,7 +111,7 @@ export const STATUTS: Record<string, string> = {
   styles: [`
     .head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
     h1{color:var(--ink);margin:0}h3{margin:0 0 12px;color:var(--ink);font-size:15px}
-    .muted{color:var(--muted)}.err{color:var(--bad)}.ok{color:var(--ok)}.bad{color:var(--bad)}
+    .muted{color:var(--muted)}.demo{background:#FBEFD9;color:#8a5a12;border:1px solid #E9C98F;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-weight:600}.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}.ghost.on{background:#FBEFD9;border-color:#E9C98F}.err{color:var(--bad)}.ok{color:var(--ok)}.bad{color:var(--bad)}
     .ctrl{display:flex;gap:8px;flex-wrap:wrap}.ctrl .input{width:auto}
     .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
     .k{display:flex;flex-direction:column;gap:6px}.k span{color:var(--muted);font-size:12px;text-transform:uppercase}.k b{font-size:22px;color:var(--ink)}
@@ -145,6 +147,7 @@ export class Rapports implements OnInit {
   loading = signal(true);
   busy = signal(false);
   erreur = signal('');
+  demo = signal(false);
   filtre = signal<Filtre>('tous');
   q = signal('');
   periode = new Date().toISOString().slice(0, 7);
@@ -163,7 +166,7 @@ export class Rapports implements OnInit {
   }
 
   private params() {
-    return `?periode=${this.periode}` + (this.immeubleId ? `&immeuble_id=${this.immeubleId}` : '');
+    return `?periode=${this.periode}` + (this.immeubleId ? `&immeuble_id=${this.immeubleId}` : '') + (this.demo() ? '&demo=1' : '');
   }
 
   async charger() {
@@ -173,6 +176,8 @@ export class Rapports implements OnInit {
     catch (e: any) { this.erreur.set(e?.error?.message || 'Impossible de charger le rapport.'); }
     finally { this.loading.set(false); }
   }
+
+  basculerDemo() { this.demo.set(!this.demo()); this.charger(); }
 
   allerA(p: string) { this.periode = p; this.charger(); }
 
@@ -208,14 +213,14 @@ export class Rapports implements OnInit {
     this.busy.set(true); this.erreur.set('');
     try {
       const blob = await firstValueFrom(this.http.get(`${environment.apiUrl}/rapports/loyers/pdf${this.params()}`, { responseType: 'blob' }));
-      this.telecharger(blob, `rapport-loyers-${this.periode}.pdf`);
+      this.telecharger(blob, `${this.demo() ? 'EXEMPLE-' : ''}rapport-loyers-${this.periode}.pdf`);
     } catch { this.erreur.set('Impossible de générer le PDF.'); }
     finally { this.busy.set(false); }
   }
 
   async excel() {
     this.busy.set(true); this.erreur.set('');
-    try { this.telecharger(await exporterExcel(this.r()), `rapport-loyers-${this.periode}.xlsx`); }
+    try { this.telecharger(await exporterExcel(this.r()), `${this.demo() ? 'EXEMPLE-' : ''}rapport-loyers-${this.periode}.xlsx`); }
     catch { this.erreur.set("Impossible de générer le fichier Excel."); }
     finally { this.busy.set(false); }
   }

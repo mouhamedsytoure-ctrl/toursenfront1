@@ -8,6 +8,8 @@ import { Api, fcfa } from '../../core/api.service';
 import { AuthService } from '../../core/auth.service';
 import { SignaturePad } from '../../shared/signature-pad';
 import { SignaturePreneur } from '../../shared/signature-preneur';
+import { DepartLocataire } from './depart-locataire';
+import { HistoriqueContrat } from './historique-contrat';
 import { TYPES_ACCEPTES, fichierVersDataUrl } from '../../shared/fichiers';
 import { premiereErreur } from './nouveau-contrat';
 
@@ -24,15 +26,15 @@ const PIECES: Record<string, string> = {
 @Component({
   selector: 'app-contrat-detail',
   standalone: true,
-  imports: [RouterLink, FormsModule, SignaturePad, SignaturePreneur],
+  imports: [RouterLink, FormsModule, SignaturePad, SignaturePreneur, DepartLocataire, HistoriqueContrat],
   template: `
     <a routerLink="/app/contrats" class="back">← Contrats</a>
     @if (loading()) { <p class="muted">Chargement...</p> }
     @else if (c(); as ct) {
       <h1 class="ptitle">{{ nom(ct) }}</h1>
       <div class="badges">
-        <span class="badge" [style.background]="bg(ct)" [style.color]="fg(ct)">{{ ct.statut }}</span>
-        @if (ct.est_entierement_signe) { <span class="badge okb">✓ Signé</span> } @else { <span class="badge warn">À signer</span> }
+        <span class="badge" [style.background]="bg(ct)" [style.color]="fg(ct)">{{ statutLabel(ct.statut) }}</span>
+        @if (ct.est_entierement_signe) { <span class="badge okb">✓ Signé</span> } @else if (!ct.archived_at) { <span class="badge warn">À signer</span> }
         @if (ct.mode_signature === 'papier') { <span class="badge muted2">Bail papier</span> }
         @if (ct.deja_en_place) { <span class="badge muted2">Déjà en place</span> }
         @if (ct.est_bloque) { <span class="badge warn">Bloqué</span> }
@@ -88,7 +90,8 @@ const PIECES: Record<string, string> = {
         @if (docErreur()) { <div class="err">{{ docErreur() }}</div> }
       </div>
 
-      <!-- SIGNATURE -->
+      <!-- SIGNATURE (masquee pour un contrat archive jamais signe : plus rien a signer) -->
+      @if (!ct.archived_at || ct.est_entierement_signe || ct.mode_signature === 'papier') {
       <h3>Signature du contrat</h3>
       <div class="card">
         @if (ct.mode_signature === 'papier') {
@@ -140,6 +143,8 @@ const PIECES: Record<string, string> = {
           @if (empreinte(ct); as h) { <p class="hash">Empreinte SHA-256 du PDF signé : {{ h }}</p> }
         }
       </div>
+
+      }
 
       <!-- AVENANTS / RENOUVELLEMENT -->
       @if (!ct.archived_at && ct.statut === 'actif') {
@@ -201,16 +206,21 @@ const PIECES: Record<string, string> = {
         </div>
       }
 
+      <app-historique-contrat [c]="ct" />
+
       @if (!ct.archived_at) {
-        <h3>Gestion</h3>
-        <div class="actions">
-          @if (ct.statut !== 'resilie') { <button class="btn ghost" (click)="action('resilier','Résilier ce contrat ?')">Résilier</button> }
-          @if (!ct.est_bloque) { <button class="btn ghost" (click)="action('bloquer','Bloquer ce contrat ?')">Bloquer</button> }
-          <button class="btn ghost" (click)="action('archiver','Archiver ce contrat ?')">Archiver</button>
-        </div>
+        <h3>Départ du locataire</h3>
+        <app-depart-locataire [contrat]="ct" [nom]="nom(ct)" (termine)="load()" />
+        @if (!ct.est_bloque || ct.statut === 'resilie') {
+          <div class="actions">
+            @if (!ct.est_bloque) { <button class="btn ghost" (click)="action('bloquer','Bloquer la connexion de ce locataire (sans le faire partir) ?')">Bloquer l'accès</button> }
+            @if (ct.statut === 'resilie') { <button class="btn ghost" (click)="action('archiver','Archiver ce contrat ?')">Archiver</button> }
+          </div>
+        }
       }
 
       @if (estSuperAdmin()) {
+        @if (!ct.archived_at) {
         <h3>Accès du locataire</h3>
         <div class="card">
           <p class="muted">
@@ -234,6 +244,8 @@ const PIECES: Record<string, string> = {
             </div>
           }
         </div>
+
+        }
 
         <h3>Zone dangereuse</h3>
         <div class="card">
@@ -329,6 +341,7 @@ export class ContratDetail implements OnInit, OnDestroy {
 
   constructor(private api: Api, private route: ActivatedRoute, private http: HttpClient, private auth: AuthService, private router: Router) {}
   async ngOnInit() { await this.load(); }
+  statutLabel(s: string) { return ({ actif: 'Actif', resilie: 'Résilié', expire: 'Expiré', a_renouveler: 'À renouveler' } as any)[s] || s; }
   ngOnDestroy() { Object.values(this.apercus()).forEach(u => URL.revokeObjectURL(u)); }
   estSuperAdmin() { return this.auth.role() === 'super_admin'; }
 

@@ -25,6 +25,7 @@ export const routes: Routes = [
       { path: 'contrats/deja-present', loadComponent: () => import('./pages/contrats/locataire-existant').then(m => m.LocataireExistant) },
       { path: 'contrats/:id',     loadComponent: () => import('./pages/contrats/contrat-detail').then(m => m.ContratDetail) },
       { path: 'loyers',           loadComponent: () => import('./pages/loyers/loyers').then(m => m.Loyers) },
+      { path: 'rapports',         loadComponent: () => import('./pages/rapports/rapports').then(m => m.Rapports) },
       { path: 'reclamations',     loadComponent: () => import('./pages/reclamations/reclamations').then(m => m.Reclamations) },
       { path: 'transferts',      loadComponent: () => import('./pages/transferts/transferts').then(m => m.Transferts) },
       { path: 'envois',          loadComponent: () => import('./pages/envois/envois').then(m => m.Envois) },

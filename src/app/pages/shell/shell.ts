@@ -23,6 +23,7 @@ export class Shell {
     { label: 'Locataires',      path: '/app/locataires',   icon: '👥' },
     { label: 'Contrats',        path: '/app/contrats',     icon: '📄' },
     { label: 'Loyers',          path: '/app/loyers',       icon: '💰' },
+    { label: 'Rapports',        path: '/app/rapports',     icon: '📊' },
     { label: 'Réclamations',    path: '/app/reclamations', icon: '🛠' },
     { label: 'Transferts',      path: '/app/transferts',   icon: '💸' },
     { label: 'Envois',          path: '/app/envois',       icon: '📨' },
